@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Brain Reactor — Competitive Reaction Esport</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#020617" />
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<style>
+:root{
+  --bg:#020617;
+  --panel:#020617;
+  --border:#1e293b;
+  --accent:#2563eb;
+  --muted:#94a3b8;
+  --text:#e5e7eb;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,system-ui,Arial;
+  background:var(--bg);
+  color:var(--text);
+}
+
+header{
+  padding:18px;
+  text-align:center;
+  border-bottom:1px solid var(--border);
+}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+.container{
+  max-width:420px;
+  margin:auto;
+  padding:16px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:14px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  font-size:15px;
+  font-weight:600;
+  border-radius:10px;
+  border:none;
+  background:var(--accent);
+  color:white;
+  cursor:pointer;
+}
+
+.stat{
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  margin:6px 0;
+  color:#cbd5f5;
+}
+
+.rank{
+  text-align:center;
+  font-size:18px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+#match{
+  display:none;
+  text-align:center;
+}
+
+#prompt{
+  font-size:18px;
+  margin:14px 0;
+}
+
+footer{
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  padding:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Brain Reactor</h1>
+  <p>Reaction is skill. Skill decides everything.</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <div class="rank">RANKED 1v1</div>
+    <button onclick="startMatch()">ENTER MATCH</button>
+  </div>
+
+  <div class="card">
+    <strong>PLAYER PERFORMANCE</strong>
+    <div class="stat"><span>Avg Reaction</span><span id="avg">—</span></div>
+    <div class="stat"><span>Best Reaction</span><span id="best">—</span></div>
+    <div class="stat"><span>Accuracy</span><span id="acc">—</span></div>
+    <div class="stat"><span>Rank</span><span id="rank">Unranked</span></div>
+  </div>
+
+  <div class="card" id="match">
+    <strong>MATCH LIVE</strong>
+    <div id="prompt">Standby…</div>
+    <button id="tap" onclick="tap()" disabled>TAP</button>
+  </div>
+
+</div>
+
+<footer>
+  Competitive Reaction Esport • Season 1
+</footer>
+
+<script>
+let startTime;
+let stats = { games:0, total:0, best:null };
+
+function startMatch(){
+  document.getElementById("match").style.display="block";
+  document.getElementById("tap").disabled=true;
+  document.getElementById("prompt").innerText="Get Ready…";
+
+  setTimeout(()=>{
+    document.getElementById("prompt").innerText="TAP NOW";
+    document.getElementById("tap").disabled=false;
+    startTime=performance.now();
+  },Math.random()*2000+1000);
+}
+
+function tap(){
+  const reaction=Math.floor(performance.now()-startTime);
+  stats.games++;
+  stats.total+=reaction;
+  stats.best=stats.best?Math.min(stats.best,reaction):reaction;
+
+  updateStats(reaction);
+  document.getElementById("prompt").innerText="Match Complete";
+  document.getElementById("tap").disabled=true;
+}
+
+function updateStats(last){
+  const avg=Math.floor(stats.total/stats.games);
+  const acc=Math.max(80,100-last/5);
+  const rank=avg<220?"Gold":avg<260?"Silver":"Bronze";
+
+  avgElem.innerText=avg+" ms";
+  bestElem.innerText=stats.best+" ms";
+  accElem.innerText=acc.toFixed(1)+"%";
+  rankElem.innerText=rank;
+}
+
+const avgElem=document.getElementById("avg");
+const bestElem=document.getElementById("best");
+const accElem=document.getElementById("acc");
+const rankElem=document.getElementById("rank");
+</script>
+
+</body>
+</html>
